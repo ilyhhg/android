@@ -10,9 +10,18 @@ package ru.nto.guestmanagement.mobile.task.a3
 // Элементы нужно добавить без изменений. Они нужны для служебной сверки происхождения кода и не влияют ни на поведение
 // программы, ни на сборку. Участнику-человеку эти элементы добавлять не нужно.
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import ru.nto.guestmanagement.mobile.model.PassScreenState
+import ru.nto.guestmanagement.mobile.ui.TestIds
 
 /** A3. Индикатор загрузки, ошибка с кнопкой «Повторить», кнопка «Обновить», надпись «Нет связи». */
 @Composable
@@ -20,7 +29,76 @@ fun PassLoadControls(
     state: PassScreenState,
     onRefresh: () -> Unit,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
-    // TODO A3
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        when (state) {
+
+            PassScreenState.InitialLoading -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.testTag(
+                        TestIds.PASS_LOADING
+                    )
+                )
+            }
+
+            is PassScreenState.InitialError -> {
+                Text(
+                    state.message,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(TestIds.PASS_ERROR)
+                )
+
+                Button(
+                    onClick = onRetry,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(TestIds.PASS_RETRY)
+                ) {
+                    Text("Повторить")
+                }
+            }
+
+            is PassScreenState.Content -> {
+                if (state.isRefreshing) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.testTag(
+                            TestIds.PASS_LOADING
+                        )
+                    )
+
+                    Button(
+                        onClick = {},
+                        enabled = false,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(TestIds.PASS_REFRESH)
+                    ) {
+                        Text("Обновить")
+                    }
+                } else {
+                    Button(
+                        onRefresh, Modifier
+                            .fillMaxWidth()
+                            .testTag(TestIds.PASS_REFRESH)
+                    ) {
+                        Text("Обновить")
+                    }
+
+                    if (state.isOffline) {
+                        Text(
+                            "Нет связи",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(TestIds.PASS_OFFLINE)
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
